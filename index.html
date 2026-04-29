@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中2化学 元素記号・化学式マスター</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel (ブラウザ上でJSXを変換するため) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    const APP_VERSION = "1.0.2"; // タイトル表示レイアウト修正
+
+    // --- データ定義 ---
+    const elementsData = [
+      { name: '水素', symbol: 'H' }, { name: 'ヘリウム', symbol: 'He' }, { name: 'リチウム', symbol: 'Li' },
+      { name: 'ベリリウム', symbol: 'Be' }, { name: 'ホウ素', symbol: 'B' }, { name: '炭素', symbol: 'C' },
+      { name: '窒素', symbol: 'N' }, { name: '酸素', symbol: 'O' }, { name: 'フッ素', symbol: 'F' },
+      { name: 'ネオン', symbol: 'Ne' }, { name: 'ナトリウム', symbol: 'Na' }, { name: 'マグネシウム', symbol: 'Mg' },
+      { name: 'アルミニウム', symbol: 'Al' }, { name: 'ケイ素', symbol: 'Si' }, { name: 'リン', symbol: 'P' },
+      { name: '硫黄', symbol: 'S' }, { name: '塩素', symbol: 'Cl' }, { name: 'アルゴン', symbol: 'Ar' },
+      { name: 'カリウム', symbol: 'K' }, { name: 'カルシウム', symbol: 'Ca' }, { name: '鉄', symbol: 'Fe' },
+      { name: '銅', symbol: 'Cu' }, { name: '亜鉛', symbol: 'Zn' }, { name: '銀', symbol: 'Ag' },
+      { name: 'バリウム', symbol: 'Ba' }, { name: '金', symbol: 'Au' }
+    ];
+
+    const compoundsData = [
+      { name: '水素', formula: 'H2' }, { name: '酸素', formula: 'O2' }, { name: '窒素', formula: 'N2' },
+      { name: '塩素', formula: 'Cl2' }, { name: '水', formula: 'H2O' }, { name: '二酸化炭素', formula: 'CO2' },
+      { name: 'アンモニア', formula: 'NH3' }, { name: 'メタン', formula: 'CH4' }, { name: '塩化水素', formula: 'HCl' },
+      { name: '酸化銅', formula: 'CuO' }, { name: '酸化マグネシウム', formula: 'MgO' }, { name: '酸化銀', formula: 'Ag2O' },
+      { name: '硫化鉄', formula: 'FeS' }, { name: '硫化銅', formula: 'CuS' }, { name: '塩化銅', formula: 'CuCl2' },
+      { name: '塩化ナトリウム', formula: 'NaCl' }, { name: '炭酸水素ナトリウム', formula: 'NaHCO3' },
+      { name: '炭酸ナトリウム', formula: 'Na2CO3' }, { name: '硫酸バリウム', formula: 'BaSO4' },
+      { name: '鉄', formula: 'Fe' }, { name: '銅', formula: 'Cu' }, { name: '亜鉛', formula: 'Zn' },
+      { name: '銀', formula: 'Ag' }, { name: '金', formula: 'Au' }
+    ];
+
+    const type1Data = [
+      { name: '水素', type: '単体' }, { name: '酸素', type: '単体' }, { name: '窒素', type: '単体' },
+      { name: '塩素', type: '単体' }, { name: '水', type: '化合物' }, { name: '二酸化炭素', type: '化合物' },
+      { name: 'アンモニア', type: '化合物' }, { name: 'メタン', type: '化合物' }, { name: '塩化水素', type: '化合物' },
+      { name: '酸化銅', type: '化合物' }, { name: '酸化マグネシウム', type: '化合物' }, { name: '酸化銀', type: '化合物' },
+      { name: '硫化鉄', type: '化合物' }, { name: '塩化銅', type: '化合物' }, { name: '塩化ナトリウム', type: '化合物' },
+      { name: '鉄', type: '単体' }, { name: '銅', type: '単体' }, { name: '亜鉛', type: '単体' },
+      { name: '銀', type: '単体' }, { name: '金', type: '単体' }, { name: '塩酸', type: '混合物' },
+      { name: '空気', type: '混合物' }, { name: '海水', type: '混合物' }
+    ];
+
+    const type2Data = [
+      { name: '水素', type: '分子をつくる単体' }, { name: '酸素', type: '分子をつくる単体' },
+      { name: '窒素', type: '分子をつくる単体' }, { name: '塩素', type: '分子をつくる単体' },
+      { name: '水', type: '分子をつくる化合物' }, { name: '二酸化炭素', type: '分子をつくる化合物' },
+      { name: 'アンモニア', type: '分子をつくる化合物' }, { name: 'メタン', type: '分子をつくる化合物' },
+      { name: '塩化水素', type: '分子をつくる化合物' }, { name: '酸化銅', type: '分子をつくらない化合物' },
+      { name: '酸化マグネシウム', type: '分子をつくらない化合物' }, { name: '酸化銀', type: '分子をつくらない化合物' },
+      { name: '硫化鉄', type: '分子をつくらない化合物' }, { name: '塩化銅', type: '分子をつくらない化合物' },
+      { name: '塩化ナトリウム', type: '分子をつくらない化合物' }, { name: '鉄', type: '分子をつくらない単体' },
+      { name: '銅', type: '分子をつくらない単体' }, { name: '亜鉛', type: '分子をつくらない単体' },
+      { name: '銀', type: '分子をつくらない単体' }, { name: '金', type: '分子をつくらない単体' },
+      { name: '炭素', type: '分子をつくらない単体' }, { name: '硫黄', type: '分子をつくらない単体' }
+    ];
+
+    const MODES = [
+      { id: 1, title: '① 元素名 → 元素記号', isSelectOnly: false },
+      { id: 2, title: '② 元素記号 → 元素名', isSelectOnly: false },
+      { id: 3, title: '③ 物質名 → 化学式', isSelectOnly: false },
+      { id: 4, title: '④ 化学式 → 物質名', isSelectOnly: false },
+      { id: 5, title: '⑤ 単体・化合物・混合物の分類', isSelectOnly: true, options: ['単体', '化合物', '混合物'] },
+      { id: 6, title: '⑥ 分子の有無の分類', isSelectOnly: true, options: ['分子をつくる単体', '分子をつくる化合物', '分子をつくらない単体', '分子をつくらない化合物'] },
+    ];
+
+    // --- ヘルパー関数 ---
+    const normalizeString = (str) => {
+      return str.replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      }).trim();
+    };
+
+    const formatTime = (seconds) => {
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = (seconds % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    };
+
+    // 化学式の数字を下付き文字に変換するコンポーネント
+    const FormulaText = ({ text }) => {
+      if (!text) return null;
+      const parts = text.split(/(\d+)/);
+      return (
+        <span>
+          {parts.map((part, i) =>
+            /^\d+$/.test(part) ? <sub key={i} className="text-sm font-semibold">{part}</sub> : <span key={i}>{part}</span>
+          )}
+        </span>
+      );
+    };
+
+    // --- 出題形式のコンポーネント ---
+    const FlashCard = ({ question, onResult }) => {
+      const [showAnswer, setShowAnswer] = useState(false);
+
+      return (
+        <div className="flex flex-col items-center">
+          <div 
+            className="w-full md:w-96 h-64 bg-white rounded-2xl shadow-lg flex items-center justify-center text-5xl font-bold cursor-pointer border-4 border-blue-100 hover:border-blue-300 transition-all select-none"
+            onClick={() => setShowAnswer(true)}
+          >
+            <div className="text-center p-4">
+              {!showAnswer ? (
+                question.qIsFormula ? <FormulaText text={question.q} /> : question.q
+              ) : (
+                <span className="text-blue-700">
+                  {question.aIsFormula ? <FormulaText text={question.a} /> : question.a}
+                </span>
+              )}
+            </div>
+          </div>
+          
+          <div className="h-24 mt-8 w-full flex justify-center items-center">
+            {!showAnswer ? (
+              <p className="text-gray-500 animate-pulse text-lg">カードをタップして答えを確認</p>
+            ) : (
+              <div className="flex gap-6">
+                <button onClick={() => onResult(false)} className="bg-rose-500 text-white px-8 py-4 rounded-full font-bold text-xl hover:bg-rose-600 shadow-md transition-transform transform hover:scale-105">
+                  ❌ もう一度
+                </button>
+                <button onClick={() => onResult(true)} className="bg-emerald-500 text-white px-8 py-4 rounded-full font-bold text-xl hover:bg-emerald-600 shadow-md transition-transform transform hover:scale-105">
+                  ⭕️ 覚えた
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    const InputCard = ({ question, onResult }) => {
+      const [input, setInput] = useState('');
+      const [hasAnswered, setHasAnswered] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if(hasAnswered || !input.trim()) return;
+        
+        const normalizedInput = normalizeString(input);
+        const correct = normalizedInput === question.a;
+        setIsCorrect(correct);
+        setHasAnswered(true);
+      };
+
+      return (
+        <div className="flex flex-col items-center bg-white p-8 rounded-2xl shadow-lg">
+          <div className="text-4xl font-bold mb-8 text-center">
+             {question.qIsFormula ? <FormulaText text={question.q} /> : question.q}
+          </div>
+          
+          {!hasAnswered ? (
+            <form onSubmit={handleSubmit} className="w-full flex flex-col items-center">
+              <input 
+                type="text" 
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                className="w-full md:w-80 text-center text-3xl p-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 mb-6"
+                placeholder="答えを入力"
+                autoFocus
+                autoComplete="off"
+              />
+              {question.aIsFormula && <p className="text-sm text-gray-500 mb-4">※大文字・小文字を正しく入力してください</p>}
+              <button type="submit" className="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-md">
+                判定
+              </button>
+            </form>
+          ) : (
+            <div className="flex flex-col items-center w-full animate-fade-in">
+              <div className={`text-3xl font-bold mb-4 ${isCorrect ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {isCorrect ? '⭕️ 正解！' : '❌ 残念...'}
+              </div>
+              {!isCorrect && (
+                <div className="text-xl mb-6 text-gray-700">
+                  正解は: <span className="font-bold text-blue-600 text-3xl ml-2">
+                    {question.aIsFormula ? <FormulaText text={question.a} /> : question.a}
+                  </span>
+                </div>
+              )}
+              <button 
+                onClick={() => onResult(isCorrect)} 
+                className="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-md mt-4"
+              >
+                次の問題へ
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const SelectCard = ({ question, onResult }) => {
+      const [selectedOpt, setSelectedOpt] = useState(null);
+      const [hasAnswered, setHasAnswered] = useState(false);
+      const isCorrect = selectedOpt === question.a;
+
+      const handleSelect = (opt) => {
+        if (hasAnswered) return;
+        setSelectedOpt(opt);
+        setHasAnswered(true);
+      };
+
+      return (
+        <div className="flex flex-col items-center bg-white p-6 md:p-8 rounded-2xl shadow-lg w-full">
+          <div className="text-3xl md:text-4xl font-bold mb-8 text-center text-gray-800">
+             {question.q}
+          </div>
+          
+          {!hasAnswered ? (
+            <div className="flex flex-col gap-4 w-full md:w-3/4">
+              {question.options.map((opt, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => handleSelect(opt)}
+                  className="bg-gray-50 border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 text-gray-800 font-bold py-4 px-6 rounded-xl text-lg md:text-xl transition-all shadow-sm text-center"
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center w-full animate-fade-in">
+              <div className={`text-3xl font-bold mb-4 ${isCorrect ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {isCorrect ? '⭕️ 正解！' : '❌ 残念...'}
+              </div>
+              {!isCorrect && (
+                <div className="text-xl mb-6 text-gray-700">
+                  正解は: <span className="font-bold text-blue-600 text-3xl ml-2">{question.a}</span>
+                </div>
+              )}
+              <button 
+                onClick={() => onResult(isCorrect)} 
+                className="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-md mt-4"
+              >
+                次の問題へ
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // --- 印刷用ビュー ---
+    const PrintView = ({ selectedMode, settings, questions, setAppState }) => {
+      useEffect(() => {
+        const timer = setTimeout(() => {
+          window.print();
+        }, 500);
+        return () => clearTimeout(timer);
+      }, []);
+
+      const title = `${selectedMode.title} (${settings.count === 'all' ? '全問' : settings.count + '問'})`;
+
+      const half = Math.ceil(questions.length / 2);
+      const col1 = questions.slice(0, half);
+      const col2 = questions.slice(half);
+
+      const renderTableRows = (showAnswer) => {
+        return Array.from({ length: half }).map((_, idx) => {
+          const q1 = col1[idx];
+          const q2 = col2[idx];
+          return (
+            <tr key={idx} className="border-b border-gray-400">
+              <td className="p-2 border-r border-gray-400 text-center w-10">{idx + 1}</td>
+              <td className="p-2 border-r border-gray-400 w-1/4">
+                {q1 ? (q1.qIsFormula ? <FormulaText text={q1.q} /> : q1.q) : ''}
+              </td>
+              <td className="p-2 border-r-4 border-gray-600 w-1/4 font-bold text-center">
+                {q1 && showAnswer ? (q1.aIsFormula ? <FormulaText text={q1.a} /> : q1.a) : ''}
+              </td>
+              
+              <td className="p-2 border-r border-gray-400 text-center w-10">{q2 ? idx + half + 1 : ''}</td>
+              <td className="p-2 border-r border-gray-400 w-1/4">
+                {q2 ? (q2.qIsFormula ? <FormulaText text={q2.q} /> : q2.q) : ''}
+              </td>
+              <td className="p-2 w-1/4 font-bold text-center">
+                {q2 && showAnswer ? (q2.aIsFormula ? <FormulaText text={q2.a} /> : q2.a) : ''}
+              </td>
+            </tr>
+          );
+        });
+      };
+
+      return (
+        <div className="bg-white text-black min-h-screen relative p-0 m-0">
+          <div className="print-hidden p-4 bg-gray-100 flex justify-between items-center mb-4">
+            <p className="text-gray-600 font-bold">印刷ダイアログが開きます。印刷後、戻るボタンを押してください。</p>
+            <button onClick={() => setAppState('setting')} className="bg-blue-600 text-white px-4 py-2 rounded font-bold">設定に戻る</button>
+          </div>
+
+          <div className="print-area font-serif max-w-4xl mx-auto">
+            {/* --- 1枚目：問題 --- */}
+            <div className="page-break p-8">
+              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-6">
+                <h1 className="text-2xl font-bold text-center">{title} - 問題プリント</h1>
+                <div className="flex justify-end gap-4">
+                  <div className="border border-black relative w-40 h-12">
+                    <span className="text-lg absolute left-1/2 transform -translate-x-1/2 bottom-1">年</span>
+                    <span className="text-lg absolute right-3 bottom-1">組</span>
+                  </div>
+                  <div className="border border-black px-3 py-1 w-20 h-12 flex justify-end items-end">
+                    <span className="text-lg">番</span>
+                  </div>
+                  <div className="border border-black px-3 py-1 w-56 h-12 flex items-start">
+                    <span className="text-sm">氏名</span>
+                  </div>
+                </div>
+              </div>
+              
+              <table className="w-full border-2 border-black text-lg">
+                <thead>
+                  <tr className="bg-gray-100 border-b-2 border-black">
+                    <th className="p-2 border-r border-black w-10">No.</th>
+                    <th className="p-2 border-r border-black">問題</th>
+                    <th className="p-2 border-r-4 border-black">解答欄</th>
+                    <th className="p-2 border-r border-black w-10">No.</th>
+                    <th className="p-2 border-r border-black">問題</th>
+                    <th className="p-2">解答欄</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {renderTableRows(false)}
+                </tbody>
+              </table>
+            </div>
+
+            {/* --- 2枚目：模範解答 --- */}
+            <div className="page-break p-8 mt-12">
+              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-6">
+                <h1 className="text-2xl font-bold text-center text-red-600">{title} - 模範解答</h1>
+                <div className="flex justify-end gap-4 text-black">
+                  <div className="border border-black relative w-40 h-12 bg-gray-50">
+                    <span className="text-lg absolute left-1/2 transform -translate-x-1/2 bottom-1">年</span>
+                    <span className="text-lg absolute right-3 bottom-1">組</span>
+                  </div>
+                  <div className="border border-black px-3 py-1 w-20 h-12 flex justify-end items-end bg-gray-50">
+                    <span className="text-lg">番</span>
+                  </div>
+                  <div className="border border-black px-3 py-1 w-56 h-12 flex items-start bg-gray-50">
+                    <span className="text-sm">氏名</span>
+                  </div>
+                </div>
+              </div>
+              
+              <table className="w-full border-2 border-black text-lg">
+                <thead>
+                  <tr className="bg-gray-100 border-b-2 border-black">
+                    <th className="p-2 border-r border-black w-10">No.</th>
+                    <th className="p-2 border-r border-black">問題</th>
+                    <th className="p-2 border-r-4 border-black">解答</th>
+                    <th className="p-2 border-r border-black w-10">No.</th>
+                    <th className="p-2 border-r border-black">問題</th>
+                    <th className="p-2">解答</th>
+                  </tr>
+                </thead>
+                <tbody className="text-red-600">
+                   {renderTableRows(true)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // --- メインアプリケーション ---
+    function App() {
+      const [appState, setAppState] = useState('menu');
+      const [selectedMode, setSelectedMode] = useState(null);
+      const [settings, setSettings] = useState({ format: 'flash', order: 'sequential', count: 10 });
+      
+      const [questions, setQuestions] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [mistakes, setMistakes] = useState([]);
+      
+      const [time, setTime] = useState(0);
+      const [isTimerRunning, setIsTimerRunning] = useState(false);
+      const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+      useEffect(() => {
+        let intervalId;
+        if (isTimerRunning) {
+          intervalId = setInterval(() => setTime(t => t + 1), 1000);
+        }
+        return () => clearInterval(intervalId);
+      }, [isTimerRunning]);
+
+      const generateQuestions = useCallback((modeId, currentSettings) => {
+        let baseData = [];
+        let mapFunc = (item) => item;
+
+        switch(modeId) {
+          case 1: baseData = elementsData; mapFunc = (item) => ({ q: item.name, a: item.symbol, aIsFormula: true }); break;
+          case 2: baseData = elementsData; mapFunc = (item) => ({ q: item.symbol, a: item.name, qIsFormula: true }); break;
+          case 3: baseData = compoundsData; mapFunc = (item) => ({ q: item.name, a: item.formula, aIsFormula: true }); break;
+          case 4: baseData = compoundsData; mapFunc = (item) => ({ q: item.formula, a: item.name, qIsFormula: true }); break;
+          case 5: baseData = type1Data; mapFunc = (item) => ({ q: item.name, a: item.type, options: MODES[4].options }); break;
+          case 6: baseData = type2Data; mapFunc = (item) => ({ q: item.name, a: item.type, options: MODES[5].options }); break;
+          default: break;
+        }
+
+        let generated = baseData.map(mapFunc);
+
+        if (currentSettings.order === 'random') {
+          for (let i = generated.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [generated[i], generated[j]] = [generated[j], generated[i]];
+          }
+        }
+
+        if (currentSettings.count !== 'all') {
+          generated = generated.slice(0, currentSettings.count);
+        }
+
+        return generated;
+      }, []);
+
+      const startGame = () => {
+        const newQuestions = generateQuestions(selectedMode.id, settings);
+        setQuestions(newQuestions);
+        setCurrentIndex(0);
+        setMistakes([]);
+        setTime(0);
+        setIsTimerRunning(true);
+        setAppState('playing');
+      };
+
+      const startPrint = () => {
+        const newQuestions = generateQuestions(selectedMode.id, settings);
+        setQuestions(newQuestions);
+        setAppState('print');
+      };
+
+      const handleAnswer = (isCorrect, currentQ) => {
+        if (!isCorrect) {
+          setMistakes(prev => [...prev, currentQ]);
+        }
+
+        if (currentIndex + 1 < questions.length) {
+          setCurrentIndex(prev => prev + 1);
+        } else {
+          setIsTimerRunning(false);
+          setAppState('result');
+        }
+      };
+
+      const renderMenuScreen = () => (
+        <div className="flex flex-col items-center animate-fade-in mt-8">
+          <h2 className="text-2xl font-bold mb-6 text-gray-700">学習するモードを選んでください</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+            {MODES.map(mode => (
+              <button
+                key={mode.id}
+                onClick={() => {
+                  setSelectedMode(mode);
+                  setSettings(prev => ({ ...prev, format: mode.isSelectOnly ? 'select' : 'flash' }));
+                  setAppState('setting');
+                }}
+                className="bg-white border-2 border-blue-500 text-blue-700 hover:bg-blue-50 font-bold py-6 px-4 rounded-xl shadow-sm transition-all transform hover:scale-105"
+              >
+                {mode.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+
+      const renderSettingScreen = () => (
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-lg max-w-xl mx-auto mt-8 animate-fade-in">
+          <h2 className="text-2xl font-bold mb-6 text-center text-blue-800 border-b pb-4">{selectedMode.title}</h2>
+          
+          <div className="space-y-6">
+            {!selectedMode.isSelectOnly && (
+              <div>
+                <h3 className="font-bold text-gray-700 mb-2">出題形式</h3>
+                <div className="flex gap-4">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input type="radio" checked={settings.format === 'flash'} onChange={() => setSettings({...settings, format: 'flash'})} className="form-radio text-blue-600 w-5 h-5" />
+                    <span className="text-lg">フラッシュカード</span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input type="radio" checked={settings.format === 'input'} onChange={() => setSettings({...settings, format: 'input'})} className="form-radio text-blue-600 w-5 h-5" />
+                    <span className="text-lg">キーボード入力</span>
+                  </label>
+                </div>
+              </div>
+            )}
+
+            <div>
+              <h3 className="font-bold text-gray-700 mb-2">出題順序</h3>
+              <div className="flex gap-4">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" checked={settings.order === 'sequential'} onChange={() => setSettings({...settings, order: 'sequential'})} className="form-radio text-blue-600 w-5 h-5" />
+                  <span className="text-lg">順番通り</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" checked={settings.order === 'random'} onChange={() => setSettings({...settings, order: 'random'})} className="form-radio text-blue-600 w-5 h-5" />
+                  <span className="text-lg">ランダム</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-700 mb-2">問題数</h3>
+              <div className="flex gap-4">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" checked={settings.count === 10} onChange={() => setSettings({...settings, count: 10})} className="form-radio text-blue-600 w-5 h-5" />
+                  <span className="text-lg">10問</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" checked={settings.count === 'all'} onChange={() => setSettings({...settings, count: 'all'})} className="form-radio text-blue-600 w-5 h-5" />
+                  <span className="text-lg">全て</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-4">
+            <button onClick={startGame} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-md text-xl transition-colors">
+              学習スタート！
+            </button>
+            <button onClick={startPrint} className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-md text-lg transition-colors flex items-center justify-center gap-2">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              PDFで問題を作成
+            </button>
+            <button onClick={() => setAppState('menu')} className="text-gray-500 hover:text-gray-700 font-bold py-2 mt-2">
+              戻る
+            </button>
+          </div>
+        </div>
+      );
+
+      const renderGameScreen = () => {
+        const currentQ = questions[currentIndex];
+        
+        return (
+          <div className="max-w-2xl mx-auto mt-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm mb-6 gap-4">
+              <button
+                onClick={() => setShowConfirmModal(true)}
+                className="flex items-center gap-1 text-gray-600 hover:text-gray-800 font-bold px-4 py-2 rounded-lg border-2 border-gray-200 hover:bg-gray-50 transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                中断する
+              </button>
+              
+              <div className="text-lg font-bold text-gray-700">
+                問題 {currentIndex + 1} / {questions.length}
+              </div>
+              <div className="text-xl font-mono font-bold text-blue-600 bg-blue-50 px-4 py-1 rounded-lg">
+                ⏱ {formatTime(time)}
+              </div>
+            </div>
+
+            {showConfirmModal && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full text-center animate-fade-in">
+                  <p className="text-lg font-bold mb-6 text-gray-800">学習を中断してメニューに戻りますか？</p>
+                  <div className="flex justify-center gap-4">
+                    <button onClick={() => setShowConfirmModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-bold transition-colors">キャンセル</button>
+                    <button onClick={() => {
+                      setShowConfirmModal(false);
+                      setIsTimerRunning(false);
+                      setAppState('menu');
+                    }} className="px-6 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 font-bold transition-colors">中断する</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+              <div className="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style={{ width: `${((currentIndex) / questions.length) * 100}%` }}></div>
+            </div>
+
+            <div className="mt-8 animate-fade-in" key={currentIndex}>
+              {settings.format === 'flash' && <FlashCard question={currentQ} onResult={(res) => handleAnswer(res, currentQ)} />}
+              {settings.format === 'input' && <InputCard question={currentQ} onResult={(res) => handleAnswer(res, currentQ)} />}
+              {settings.format === 'select' && <SelectCard question={currentQ} onResult={(res) => handleAnswer(res, currentQ)} />}
+            </div>
+          </div>
+        );
+      };
+
+      const renderResultScreen = () => {
+        const score = questions.length - mistakes.length;
+        
+        return (
+          <div className="max-w-2xl mx-auto mt-8 animate-fade-in">
+            <div className="bg-white p-8 rounded-2xl shadow-lg text-center mb-8 border-t-8 border-blue-500">
+              <h2 className="text-3xl font-bold text-gray-800 mb-2">学習完了！お疲れ様！</h2>
+              <div className="text-5xl font-black text-blue-600 my-6">
+                {score} <span className="text-2xl text-gray-500">/ {questions.length} 点</span>
+              </div>
+              <div className="text-xl text-gray-600 flex items-center justify-center gap-2 mb-6">
+                <span className="bg-gray-100 px-4 py-2 rounded-lg font-mono font-bold">クリアタイム: {formatTime(time)}</span>
+              </div>
+            </div>
+
+            {mistakes.length > 0 && (
+              <div className="bg-white p-6 rounded-2xl shadow-lg border-t-8 border-rose-400 mb-8">
+                <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <span className="text-rose-500">❌</span> 間違えた問題の復習
+                </h3>
+                <div className="space-y-3">
+                  {mistakes.map((m, idx) => (
+                    <div key={idx} className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center p-4 bg-rose-50 rounded-lg border border-rose-100">
+                      <div className="text-lg font-bold text-gray-700 mb-1 sm:mb-0">
+                        問題: {m.qIsFormula ? <FormulaText text={m.q} /> : m.q}
+                      </div>
+                      <div className="text-lg font-bold text-rose-600">
+                        正解: {m.aIsFormula ? <FormulaText text={m.a} /> : m.a}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-center">
+              <button 
+                onClick={() => setAppState('menu')} 
+                className="bg-gray-800 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-900 shadow-md transition-colors"
+              >
+                メニューに戻る
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      return (
+        <div className={`min-h-screen font-sans text-gray-800 ${appState === 'print' ? 'bg-white' : 'bg-gray-50'}`}>
+          <style>{`
+            @media print {
+              body { background-color: white !important; margin: 0; padding: 0; }
+              .print-hidden { display: none !important; }
+              @page { margin: 15mm; }
+              .print-area { max-width: 100% !important; }
+              .page-break { margin-top: 0 !important; padding-top: 0 !important; }
+            }
+            .page-break { break-after: page; page-break-after: always; }
+            .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+            @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+          `}</style>
+
+          {appState !== 'print' && (
+            <header className="bg-blue-600 text-white p-4 shadow-md flex justify-center items-baseline gap-3 sticky top-0 z-10">
+              <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 cursor-pointer" onClick={() => { if(appState !== 'playing') setAppState('menu')}}>
+                <svg className="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                中2化学 元素記号・化学式マスター
+              </h1>
+              <span className="text-sm font-medium text-blue-200">ver {APP_VERSION}</span>
+            </header>
+          )}
+          
+          <main className={`${appState === 'print' ? 'p-0' : 'p-4 pb-20'}`}>
+            {appState === 'menu' && renderMenuScreen()}
+            {appState === 'setting' && renderSettingScreen()}
+            {appState === 'playing' && renderGameScreen()}
+            {appState === 'result' && renderResultScreen()}
+            {appState === 'print' && <PrintView selectedMode={selectedMode} settings={settings} questions={questions} setAppState={setAppState} />}
+          </main>
+        </div>
+      );
+    }
+
+    // アプリケーションをレンダリング
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
