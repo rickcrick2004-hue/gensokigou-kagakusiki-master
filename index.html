@@ -21,7 +21,7 @@
   <script type="text/babel">
     const { useState, useEffect, useCallback } = React;
 
-    const APP_VERSION = "1.0.2"; // タイトル表示レイアウト修正
+    const APP_VERSION = "1.0.4"; // PDF模範解答に記号を追加
 
     // --- データ定義 ---
     const elementsData = [
@@ -49,28 +49,37 @@
     ];
 
     const type1Data = [
-      { name: '水素', type: '単体' }, { name: '酸素', type: '単体' }, { name: '窒素', type: '単体' },
-      { name: '塩素', type: '単体' }, { name: '水', type: '化合物' }, { name: '二酸化炭素', type: '化合物' },
-      { name: 'アンモニア', type: '化合物' }, { name: 'メタン', type: '化合物' }, { name: '塩化水素', type: '化合物' },
-      { name: '酸化銅', type: '化合物' }, { name: '酸化マグネシウム', type: '化合物' }, { name: '酸化銀', type: '化合物' },
-      { name: '硫化鉄', type: '化合物' }, { name: '塩化銅', type: '化合物' }, { name: '塩化ナトリウム', type: '化合物' },
-      { name: '鉄', type: '単体' }, { name: '銅', type: '単体' }, { name: '亜鉛', type: '単体' },
-      { name: '銀', type: '単体' }, { name: '金', type: '単体' }, { name: '塩酸', type: '混合物' },
-      { name: '空気', type: '混合物' }, { name: '海水', type: '混合物' }
+      { name: '水素', type: '単体', formula: 'H2' }, { name: '酸素', type: '単体', formula: 'O2' }, { name: '窒素', type: '単体', formula: 'N2' },
+      { name: '塩素', type: '単体', formula: 'Cl2' }, { name: '水', type: '化合物', formula: 'H2O' }, { name: '二酸化炭素', type: '化合物', formula: 'CO2' },
+      { name: 'アンモニア', type: '化合物', formula: 'NH3' }, { name: 'メタン', type: '化合物', formula: 'CH4' }, { name: '塩化水素', type: '化合物', formula: 'HCl' },
+      { name: '酸化銅', type: '化合物', formula: 'CuO' }, { name: '酸化マグネシウム', type: '化合物', formula: 'MgO' }, { name: '酸化銀', type: '化合物', formula: 'Ag2O' },
+      { name: '硫化鉄', type: '化合物', formula: 'FeS' }, { name: '塩化銅', type: '化合物', formula: 'CuCl2' }, { name: '塩化ナトリウム', type: '化合物', formula: 'NaCl' },
+      { name: '鉄', type: '単体', formula: 'Fe' }, { name: '銅', type: '単体', formula: 'Cu' }, { name: '亜鉛', type: '単体', formula: 'Zn' },
+      { name: '銀', type: '単体', formula: 'Ag' }, { name: '金', type: '単体', formula: 'Au' }, 
+      { name: '塩酸', type: '混合物', formula: 'HCl, H2O', reason: '塩化水素(HCl)と水(H2O)が混ざっているから' },
+      { name: '空気', type: '混合物', formula: 'N2, O2, Ar, CO2', reason: '窒素(N2)、酸素(O2)、アルゴン(Ar)などが混ざっているから' }, 
+      { name: '海水', type: '混合物', formula: 'H2O, NaCl, MgCl2', reason: '水(H2O)に塩化ナトリウム(NaCl)などが混ざっているから' }
     ];
 
     const type2Data = [
-      { name: '水素', type: '分子をつくる単体' }, { name: '酸素', type: '分子をつくる単体' },
-      { name: '窒素', type: '分子をつくる単体' }, { name: '塩素', type: '分子をつくる単体' },
-      { name: '水', type: '分子をつくる化合物' }, { name: '二酸化炭素', type: '分子をつくる化合物' },
-      { name: 'アンモニア', type: '分子をつくる化合物' }, { name: 'メタン', type: '分子をつくる化合物' },
-      { name: '塩化水素', type: '分子をつくる化合物' }, { name: '酸化銅', type: '分子をつくらない化合物' },
-      { name: '酸化マグネシウム', type: '分子をつくらない化合物' }, { name: '酸化銀', type: '分子をつくらない化合物' },
-      { name: '硫化鉄', type: '分子をつくらない化合物' }, { name: '塩化銅', type: '分子をつくらない化合物' },
-      { name: '塩化ナトリウム', type: '分子をつくらない化合物' }, { name: '鉄', type: '分子をつくらない単体' },
-      { name: '銅', type: '分子をつくらない単体' }, { name: '亜鉛', type: '分子をつくらない単体' },
-      { name: '銀', type: '分子をつくらない単体' }, { name: '金', type: '分子をつくらない単体' },
-      { name: '炭素', type: '分子をつくらない単体' }, { name: '硫黄', type: '分子をつくらない単体' }
+      { name: '水素', type: '分子をつくる単体', formula: 'H2' }, { name: '酸素', type: '分子をつくる単体', formula: 'O2' },
+      { name: '窒素', type: '分子をつくる単体', formula: 'N2' }, { name: '塩素', type: '分子をつくる単体', formula: 'Cl2' },
+      { name: '水', type: '分子をつくる化合物', formula: 'H2O' }, { name: '二酸化炭素', type: '分子をつくる化合物', formula: 'CO2' },
+      { name: 'アンモニア', type: '分子をつくる化合物', formula: 'NH3' }, { name: 'メタン', type: '分子をつくる化合物', formula: 'CH4' },
+      { name: '塩化水素', type: '分子をつくる化合物', formula: 'HCl' }, 
+      { name: '酸化銅', type: '分子をつくらない化合物', formula: 'CuO', reason: '金属元素をふくむから' },
+      { name: '酸化マグネシウム', type: '分子をつくらない化合物', formula: 'MgO', reason: '金属元素をふくむから' }, 
+      { name: '酸化銀', type: '分子をつくらない化合物', formula: 'Ag2O', reason: '金属元素をふくむから' },
+      { name: '硫化鉄', type: '分子をつくらない化合物', formula: 'FeS', reason: '金属元素をふくむから' }, 
+      { name: '塩化銅', type: '分子をつくらない化合物', formula: 'CuCl2', reason: '金属元素をふくむから' },
+      { name: '塩化ナトリウム', type: '分子をつくらない化合物', formula: 'NaCl', reason: '金属元素をふくむから' }, 
+      { name: '鉄', type: '分子をつくらない単体', formula: 'Fe', reason: '金属の単体だから' },
+      { name: '銅', type: '分子をつくらない単体', formula: 'Cu', reason: '金属の単体だから' }, 
+      { name: '亜鉛', type: '分子をつくらない単体', formula: 'Zn', reason: '金属の単体だから' },
+      { name: '銀', type: '分子をつくらない単体', formula: 'Ag', reason: '金属の単体だから' }, 
+      { name: '金', type: '分子をつくらない単体', formula: 'Au', reason: '金属の単体だから' },
+      { name: '炭素', type: '分子をつくらない単体', formula: 'C', reason: '炭素原子がたくさん結びついているから' }, 
+      { name: '硫黄', type: '分子をつくらない単体', formula: 'S', reason: '硫黄原子がたくさん結びついているから' }
     ];
 
     const MODES = [
@@ -207,7 +216,7 @@
         </div>
       );
     };
-
+    // デバッグ：選択肢問題でも正誤フィードバックを表示するように修正
     const SelectCard = ({ question, onResult }) => {
       const [selectedOpt, setSelectedOpt] = useState(null);
       const [hasAnswered, setHasAnswered] = useState(false);
@@ -242,14 +251,25 @@
               <div className={`text-3xl font-bold mb-4 ${isCorrect ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {isCorrect ? '⭕️ 正解！' : '❌ 残念...'}
               </div>
-              {!isCorrect && (
-                <div className="text-xl mb-6 text-gray-700">
-                  正解は: <span className="font-bold text-blue-600 text-3xl ml-2">{question.a}</span>
+              <div className="flex flex-col items-center gap-3 mb-6">
+                <div className="text-2xl text-gray-700 flex flex-wrap justify-center items-center gap-2">
+                  <span>{question.q} は</span>
+                  {question.formula && (
+                    <span className="font-bold text-blue-600 text-3xl mx-2">
+                      <FormulaText text={question.formula} />
+                    </span>
+                  )}
+                  <span className="font-bold text-blue-600 text-3xl">{question.a}</span>
                 </div>
-              )}
+                {question.reason && (
+                  <div className="text-lg text-gray-800 bg-yellow-100 px-6 py-3 rounded-xl border border-yellow-300 shadow-sm mt-2">
+                    <span className="font-bold">💡 理由:</span> {question.reason}
+                  </div>
+                )}
+              </div>
               <button 
                 onClick={() => onResult(isCorrect)} 
-                className="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-md mt-4"
+                className="bg-blue-600 text-white px-10 py-3 rounded-full font-bold text-xl hover:bg-blue-700 shadow-md mt-2"
               >
                 次の問題へ
               </button>
@@ -274,6 +294,22 @@
       const col1 = questions.slice(0, half);
       const col2 = questions.slice(half);
 
+      // 解答に記号を付与するヘルパー関数
+      const getAnswerText = (answer) => {
+        if (selectedMode.id === 5) {
+          if (answer === '単体') return 'A ' + answer;
+          if (answer === '化合物') return 'B ' + answer;
+          if (answer === '混合物') return 'C ' + answer;
+        }
+        if (selectedMode.id === 6) {
+          if (answer === '分子をつくる単体') return 'A ' + answer;
+          if (answer === '分子をつくる化合物') return 'B ' + answer;
+          if (answer === '分子をつくらない単体') return 'C ' + answer;
+          if (answer === '分子をつくらない化合物') return 'D ' + answer;
+        }
+        return answer;
+      };
+
       const renderTableRows = (showAnswer) => {
         return Array.from({ length: half }).map((_, idx) => {
           const q1 = col1[idx];
@@ -285,7 +321,7 @@
                 {q1 ? (q1.qIsFormula ? <FormulaText text={q1.q} /> : q1.q) : ''}
               </td>
               <td className="p-2 border-r-4 border-gray-600 w-1/4 font-bold text-center">
-                {q1 && showAnswer ? (q1.aIsFormula ? <FormulaText text={q1.a} /> : q1.a) : ''}
+                {q1 && showAnswer ? (q1.aIsFormula ? <FormulaText text={q1.a} /> : getAnswerText(q1.a)) : ''}
               </td>
               
               <td className="p-2 border-r border-gray-400 text-center w-10">{q2 ? idx + half + 1 : ''}</td>
@@ -293,7 +329,7 @@
                 {q2 ? (q2.qIsFormula ? <FormulaText text={q2.q} /> : q2.q) : ''}
               </td>
               <td className="p-2 w-1/4 font-bold text-center">
-                {q2 && showAnswer ? (q2.aIsFormula ? <FormulaText text={q2.a} /> : q2.a) : ''}
+                {q2 && showAnswer ? (q2.aIsFormula ? <FormulaText text={q2.a} /> : getAnswerText(q2.a)) : ''}
               </td>
             </tr>
           );
@@ -310,7 +346,7 @@
           <div className="print-area font-serif max-w-4xl mx-auto">
             {/* --- 1枚目：問題 --- */}
             <div className="page-break p-8">
-              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-6">
+              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-2">
                 <h1 className="text-2xl font-bold text-center">{title} - 問題プリント</h1>
                 <div className="flex justify-end gap-4">
                   <div className="border border-black relative w-40 h-12">
@@ -323,8 +359,24 @@
                   <div className="border border-black px-3 py-1 w-56 h-12 flex items-start">
                     <span className="text-sm">氏名</span>
                   </div>
+                  <div className="border border-black px-3 py-1 w-24 h-12 flex justify-end items-end">
+                    <span className="text-lg">点</span>
+                  </div>
                 </div>
               </div>
+
+              {/* 指示文の追加 */}
+              {selectedMode.id === 5 && (
+                <div className="text-lg font-bold mb-4 text-center">
+                  ※解答欄には、単体は A、化合物は B、混合物は C を記入しなさい。
+                </div>
+              )}
+              {selectedMode.id === 6 && (
+                <div className="text-lg font-bold mb-4 text-center">
+                  ※解答欄には、分子をつくる単体は A、分子をつくる化合物は B、<br/>
+                  分子をつくらない単体は C、分子をつくらない化合物は D を記入しなさい。
+                </div>
+              )}
               
               <table className="w-full border-2 border-black text-lg">
                 <thead>
@@ -345,7 +397,7 @@
 
             {/* --- 2枚目：模範解答 --- */}
             <div className="page-break p-8 mt-12">
-              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-6">
+              <div className="flex flex-col gap-4 border-b-2 border-black pb-2 mb-2">
                 <h1 className="text-2xl font-bold text-center text-red-600">{title} - 模範解答</h1>
                 <div className="flex justify-end gap-4 text-black">
                   <div className="border border-black relative w-40 h-12 bg-gray-50">
@@ -358,8 +410,24 @@
                   <div className="border border-black px-3 py-1 w-56 h-12 flex items-start bg-gray-50">
                     <span className="text-sm">氏名</span>
                   </div>
+                  <div className="border border-black px-3 py-1 w-24 h-12 flex justify-end items-end bg-gray-50">
+                    <span className="text-lg">点</span>
+                  </div>
                 </div>
               </div>
+
+              {/* 模範解答にも指示文の追加 */}
+              {selectedMode.id === 5 && (
+                <div className="text-lg font-bold mb-4 text-center text-red-600">
+                  ※解答欄には、単体は A、化合物は B、混合物は C を記入しなさい。
+                </div>
+              )}
+              {selectedMode.id === 6 && (
+                <div className="text-lg font-bold mb-4 text-center text-red-600">
+                  ※解答欄には、分子をつくる単体は A、分子をつくる化合物は B、<br/>
+                  分子をつくらない単体は C、分子をつくらない化合物は D を記入しなさい。
+                </div>
+              )}
               
               <table className="w-full border-2 border-black text-lg">
                 <thead>
@@ -413,8 +481,8 @@
           case 2: baseData = elementsData; mapFunc = (item) => ({ q: item.symbol, a: item.name, qIsFormula: true }); break;
           case 3: baseData = compoundsData; mapFunc = (item) => ({ q: item.name, a: item.formula, aIsFormula: true }); break;
           case 4: baseData = compoundsData; mapFunc = (item) => ({ q: item.formula, a: item.name, qIsFormula: true }); break;
-          case 5: baseData = type1Data; mapFunc = (item) => ({ q: item.name, a: item.type, options: MODES[4].options }); break;
-          case 6: baseData = type2Data; mapFunc = (item) => ({ q: item.name, a: item.type, options: MODES[5].options }); break;
+          case 5: baseData = type1Data; mapFunc = (item) => ({ q: item.name, a: item.type, formula: item.formula, options: MODES[4].options }); break;
+          case 6: baseData = type2Data; mapFunc = (item) => ({ q: item.name, a: item.type, formula: item.formula, reason: item.reason, options: MODES[5].options }); break;
           default: break;
         }
 
